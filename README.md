@@ -4,9 +4,16 @@
 
 ## 構成図
 
-![Architecture](docs/architecture.png)
+![構成図](docs/architecture.svg)
 
-> [docs/architecture.drawio](docs/architecture.drawio) を draw.io で開くと編集できる
+1. ブラウザは Cognito でログインする。API Gateway が JSON Web Token (JWT) を確かめて FastAPI の Lambda に渡す
+2. レシート画像はブラウザが S3 に直接置く。EventBridge がそれを検知して Step Functions を起動する
+3. Step Functions は検証・光学文字認識 (Optical Character Recognition, OCR)・分類・保存の順に Lambda を呼ぶ。OCR は Bedrock の Claude が行い、結果は DynamoDB に書く
+4. 予算を超えると SNS でメールが届く。毎週月曜 9:00 (日本時間) には週次まとめを SES で送る
+
+> [docs/architecture.drawio](docs/architecture.drawio) を draw.io で開くと編集できる。
+> 図を更新したら `xvfb-run -a drawio -x -f svg -o docs/architecture.svg docs/architecture.drawio` で書き出して commit する。
+> draw.io は 31.7 以降を使う。それより前の CLI は背景色を書き出さず、GitHub のダークモードで文字が背景に同化する。
 
 ## 使った技術
 
